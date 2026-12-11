@@ -2,33 +2,60 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Calendula in AR · From Nature to Skin</title>
-<meta name="description" content="Studienprojekt der Gruppe Pitch Pack (HWZ): eine Calendula in der Vase, die man über die Handykamera in den eigenen Raum stellt.">
+<meta name="description" content="Studienprojekt der Gruppe Pitch Pack (HWZ): eine Calendula in der Vase, die man über die Handykamera in den eigenen Raum stellt und mit der man Fotos macht.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--green:#0b4535;--deep:#08372a;--leaf:#5f9a43;--orange:#f08a12;--cream:#f4eee0;--ink:#f7f3ea}
+:root{--green:#0b4535;--deep:#08372a;--orange:#f08a12;--ink:#f7f3ea}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--green);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.lock{overflow:hidden}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 0;max-width:760px;margin:0 auto}
 header img{height:22px;width:auto}
 header span{font-size:13px;opacity:.8}
 .stage{position:relative;max-width:760px;margin:0 auto}
-model-viewer{width:100%;height:min(62vh,560px);--poster-color:transparent;background:radial-gradient(60% 55% at 50% 58%,#1f6b52 0%,rgba(11,69,53,0) 70%)}
+#mv{width:100%;height:min(62vh,560px);--poster-color:transparent;background:radial-gradient(60% 55% at 50% 58%,#1f6b52 0%,rgba(11,69,53,0) 70%)}
 .ar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--orange);color:#fff;font:600 17px/1 Inter,sans-serif;padding:16px 26px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
-.ar:focus-visible{outline:3px solid #fff;outline-offset:3px}
-main{max-width:760px;margin:0 auto;padding:6px 20px 28px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.photo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 0;width:min(100% - 40px,360px);min-height:50px;border:2px solid rgba(255,255,255,.75);border-radius:999px;background:transparent;color:#fff;font:600 16px/1 Inter,sans-serif;cursor:pointer}
+.photo svg{width:22px;height:22px}
+main{max-width:760px;margin:0 auto;padding:14px 20px 28px}
 h1{font:600 clamp(30px,7vw,44px)/1.08 Fraunces,Georgia,serif;margin:8px 0 10px}
 p{margin:0 0 14px;max-width:60ch}
 .hint{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;font-size:15px}
 ol{margin:6px 0 18px;padding-left:22px}
-li{margin:4px 0}
+li{margin:5px 0}
 .date{color:#ffc072;font-weight:600}
 footer{max-width:760px;margin:0 auto;padding:16px 20px 28px;font-size:13px;opacity:.75;border-top:1px solid rgba(255,255,255,.15)}
-@media (prefers-reduced-motion:reduce){model-viewer{--auto-rotate:0}}
+
+/* photo booth */
+#booth{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;touch-action:none}
+#booth[hidden],#result[hidden],#camErr[hidden]{display:none}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam.mirror{transform:scaleX(-1)}
+#mv2{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}
+.tip{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 76px);margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.45);font-size:13px;text-align:center;pointer-events:none}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:18px 16px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55))}
+.round{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer}
+.round svg{width:24px;height:24px}
+#shoot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:var(--orange);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#shoot:active{transform:scale(.94)}
+#close{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
+#flash.on{opacity:.85;transition:none}
+#camErr{position:absolute;left:20px;right:20px;top:40%;text-align:center;background:rgba(0,0,0,.6);padding:16px;border-radius:14px}
+#result{position:absolute;inset:0;background:rgba(8,55,42,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+#shot{max-width:100%;max-height:68vh;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pill{border:0;border-radius:999px;padding:14px 22px;font:600 16px/1 Inter,sans-serif;cursor:pointer}
+.pill.main{background:var(--orange);color:#fff}
+.pill.alt{background:rgba(255,255,255,.14);color:#fff}
+#result p{margin:0;font-size:14px;opacity:.85;text-align:center}
+@media (prefers-reduced-motion:reduce){#flash{transition:none}}
 </style>
 </head>
 <body>
@@ -38,32 +65,138 @@ footer{max-width:760px;margin:0 auto;padding:16px 20px 28px;font-size:13px;opaci
   <model-viewer id="mv" src="calendula.glb" alt="Orange Calendula-Blüten in einer crèmefarbenen Vase mit grünem WELEDA-Schriftzug"
     ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
     camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" interaction-prompt="none"
-    camera-orbit="20deg 78deg 0.95m" min-camera-orbit="auto auto 0.45m" max-camera-orbit="auto auto 1.6m"
+    camera-orbit="20deg 78deg 1.12m" min-camera-orbit="auto auto 0.45m" max-camera-orbit="auto auto 1.6m"
     shadow-intensity="1" shadow-softness="0.8" environment-image="neutral" exposure="1.05">
     <button slot="ar-button" class="ar">In deinem Raum ansehen</button>
   </model-viewer>
 </div>
+<button class="photo" id="photoBtn" type="button">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+  Foto mit der Calendula
+</button>
 
 <main>
   <h1>Deine Calendula zum Mitnehmen</h1>
-  <p>Beim Finale am <span class="date">Samstag, 10. Juli 2027</span> pflanzen 300 Gäste zusammen ein Calendula-Beet in Form einer Blüte. Diese Calendula kannst du schon jetzt auf deinen Tisch stellen.</p>
+  <p>Beim Finale am <span class="date">Samstag, 10. Juli 2027</span> pflanzen 300 Gäste zusammen ein Calendula-Beet in Form einer Blüte. Diese Calendula kannst du schon jetzt auf deinen Tisch stellen und ein Foto damit machen.</p>
   <p class="hint" id="hint" hidden>Öffne diese Seite auf dem Handy (QR-Code scannen). Dann stellt die Kamera die Vase in deinen Raum.</p>
-  <ol id="steps">
-    <li>Tippe auf «In deinem Raum ansehen» und erlaube die Kamera.</li>
-    <li>Bewege das Handy langsam über einen Tisch oder den Boden.</li>
-    <li>Tippe auf die Fläche: Die Vase steht da. Mit zwei Fingern drehst und vergrösserst du sie.</li>
+  <ol>
+    <li><b>In deinem Raum:</b> Tippe auf «In deinem Raum ansehen», erlaube die Kamera und bewege das Handy langsam über einen Tisch. Tippe auf die Fläche, dann steht die Vase da.</li>
+    <li><b>Foto:</b> Tippe auf «Foto mit der Calendula». Mit einem Finger drehst du die Vase, mit zwei Fingern verschiebst und vergrösserst du sie. Dann den orangen Auslöser drücken.</li>
+    <li><b>Teilen:</b> Das Bild kannst du speichern oder direkt teilen, mit <b>#FromNatureToSkin</b>. Im iPhone-AR gibt es zusätzlich einen eigenen Auslöser unten in der Ansicht.</li>
   </ol>
 </main>
 
 <footer>Studienprojekt der Gruppe Pitch Pack, HWZ Hochschule für Wirtschaft Zürich (Live Communication, BBC-24). Fiktives Event-Konzept «From Nature to Skin»: keine Seite und keine Veranstaltung von Weleda. Logo nur zu Studienzwecken verwendet.</footer>
 
+<section id="booth" hidden aria-label="Foto mit der Calendula">
+  <video id="cam" playsinline muted autoplay></video>
+  <model-viewer id="mv2" alt="Calendula in der Vase über dem Kamerabild" camera-controls touch-action="none" interaction-prompt="none" disable-tap
+    camera-orbit="0deg 84deg 1.35m" min-camera-orbit="auto auto 0.3m" max-camera-orbit="auto auto 4m" field-of-view="32deg"
+    shadow-intensity="1" shadow-softness="0.9" environment-image="neutral" exposure="1.1"></model-viewer>
+  <p class="tip">1 Finger: drehen · 2 Finger: zoomen</p>
+  <button class="round" id="close" type="button" aria-label="Foto-Modus schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="bar">
+    <span style="width:52px"></span>
+    <button id="shoot" type="button" aria-label="Foto aufnehmen"></button>
+    <button class="round" id="flip" type="button" aria-label="Kamera wechseln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a2.5 2.5 0 0 1 4.6-1.3M14.5 13.5a2.5 2.5 0 0 1-4.6 1.3"/><path d="M14.4 9.6v1.8h-1.8M9.6 16.4v-1.8h1.8"/></svg></button>
+  </div>
+  <div id="flash"></div>
+  <p id="camErr" hidden>Die Kamera ist nicht verfügbar. Erlaube den Kamerazugriff für diese Seite und versuche es nochmals.</p>
+  <div id="result" hidden>
+    <img id="shot" alt="Dein Foto mit der Calendula">
+    <div class="row">
+      <button class="pill main" id="share" type="button">Teilen oder speichern</button>
+      <button class="pill alt" id="again" type="button">Nochmals</button>
+    </div>
+    <p>Tipp: Bild lange drücken, um es in deinen Fotos zu sichern.</p>
+  </div>
+</section>
+
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <script>
 {
-  const mv = document.getElementById('mv');
-  mv.addEventListener('load', () => {
-    if (!mv.canActivateAR) document.getElementById('hint').hidden = false;
-  });
+  const $ = id => document.getElementById(id);
+  const mv = $('mv'), mv2 = $('mv2'), booth = $('booth'), cam = $('cam');
+  let stream = null, facing = 'environment', file = null, url = null;
+  const logo = new Image(); logo.src = 'logo-weiss.png';
+
+  mv.addEventListener('load', () => { if (!mv.canActivateAR) $('hint').hidden = false; });
+
+  async function startCam() {
+    stopCam(); $('camErr').hidden = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      cam.srcObject = stream; await cam.play();
+      cam.classList.toggle('mirror', facing === 'user');
+    } catch (e) { $('camErr').hidden = false; }
+  }
+  function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+  async function openBooth() {
+    if (!mv2.getAttribute('src')) mv2.setAttribute('src', 'calendula.glb');
+    booth.hidden = false; document.body.classList.add('lock'); $('result').hidden = true;
+    await startCam();
+  }
+  function closeBooth() { stopCam(); booth.hidden = true; document.body.classList.remove('lock'); }
+
+  async function shoot() {
+    const W = booth.clientWidth, H = booth.clientHeight;
+    const s = Math.min(1440 / Math.max(W, H), 3), cw = Math.round(W * s), ch = Math.round(H * s);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0b4535'; g.fillRect(0, 0, cw, ch);
+    const vw = cam.videoWidth, vh = cam.videoHeight;
+    if (vw && vh) {
+      const r = Math.max(cw / vw, ch / vh), dw = vw * r, dh = vh * r;
+      g.save();
+      if (facing === 'user') { g.translate(cw, 0); g.scale(-1, 1); }
+      g.drawImage(cam, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      g.restore();
+    }
+    const blob = await mv2.toBlob({ mimeType: 'image/png', idealAspect: false });
+    const bmp = await createImageBitmap(blob);
+    g.drawImage(bmp, 0, 0, cw, ch);
+    // brand band
+    const bh = Math.round(ch * 0.12), grd = g.createLinearGradient(0, ch - bh * 1.6, 0, ch);
+    grd.addColorStop(0, 'rgba(8,55,42,0)'); grd.addColorStop(.45, 'rgba(8,55,42,.82)'); grd.addColorStop(1, 'rgba(8,55,42,.95)');
+    g.fillStyle = grd; g.fillRect(0, ch - bh * 1.6, cw, bh * 1.6);
+    const pad = Math.round(cw * 0.05), lw = Math.round(cw * 0.3);
+    if (logo.complete && logo.naturalWidth) g.drawImage(logo, pad, ch - bh * 0.78, lw, lw * logo.naturalHeight / logo.naturalWidth);
+    g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+    g.font = `600 ${Math.round(cw * 0.042)}px Fraunces, Georgia, serif`;
+    g.fillText('From Nature to Skin', pad, ch - bh * 0.22);
+    g.textAlign = 'right'; g.fillStyle = '#ffc072';
+    g.font = `600 ${Math.round(cw * 0.032)}px Inter, sans-serif`;
+    g.fillText('#FromNatureToSkin', cw - pad, ch - bh * 0.6);
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `400 ${Math.round(cw * 0.024)}px Inter, sans-serif`;
+    g.fillText('10. Juli 2027 · Studienprojekt HWZ', cw - pad, ch - bh * 0.24);
+    g.textAlign = 'left';
+    const f = $('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 60);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(out);
+    file = new File([out], 'calendula-from-nature-to-skin.jpg', { type: 'image/jpeg' });
+    $('shot').src = url; $('result').hidden = false;
+  }
+
+  async function share() {
+    if (!file) return;
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: '#FromNatureToSkin' }); return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  }
+
+  $('photoBtn').addEventListener('click', openBooth);
+  $('close').addEventListener('click', closeBooth);
+  $('flip').addEventListener('click', () => { facing = facing === 'user' ? 'environment' : 'user'; startCam(); });
+  $('shoot').addEventListener('click', shoot);
+  $('again').addEventListener('click', () => { $('result').hidden = true; });
+  $('share').addEventListener('click', share);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !booth.hidden) closeBooth(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (!booth.hidden && $('result').hidden) startCam(); });
 }
 </script>
 </body>
