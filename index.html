@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendula in AR · From Nature to Skin</title>
+<meta name="description" content="Studienprojekt der Gruppe Pitch Pack (HWZ): eine Calendula in der Vase, die man über die Handykamera in den eigenen Raum stellt.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0b4535;--deep:#08372a;--leaf:#5f9a43;--orange:#f08a12;--cream:#f4eee0;--ink:#f7f3ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--green);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 0;max-width:760px;margin:0 auto}
+header img{height:22px;width:auto}
+header span{font-size:13px;opacity:.8}
+.stage{position:relative;max-width:760px;margin:0 auto}
+model-viewer{width:100%;height:min(62vh,560px);--poster-color:transparent;background:radial-gradient(60% 55% at 50% 58%,#1f6b52 0%,rgba(11,69,53,0) 70%)}
+.ar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--orange);color:#fff;font:600 17px/1 Inter,sans-serif;padding:16px 26px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
+.ar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:6px 20px 28px}
+h1{font:600 clamp(30px,7vw,44px)/1.08 Fraunces,Georgia,serif;margin:8px 0 10px}
+p{margin:0 0 14px;max-width:60ch}
+.hint{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 16px;font-size:15px}
+ol{margin:6px 0 18px;padding-left:22px}
+li{margin:4px 0}
+.date{color:#ffc072;font-weight:600}
+footer{max-width:760px;margin:0 auto;padding:16px 20px 28px;font-size:13px;opacity:.75;border-top:1px solid rgba(255,255,255,.15)}
+@media (prefers-reduced-motion:reduce){model-viewer{--auto-rotate:0}}
+</style>
+</head>
+<body>
+<header><img src="logo-weiss.png" alt="WELEDA"><span>From Nature to Skin</span></header>
+
+<div class="stage">
+  <model-viewer id="mv" src="calendula.glb" alt="Orange Calendula-Blüten in einer crèmefarbenen Vase mit grünem WELEDA-Schriftzug"
+    ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+    camera-controls touch-action="pan-y" auto-rotate rotation-per-second="18deg" interaction-prompt="none"
+    camera-orbit="20deg 78deg 0.95m" min-camera-orbit="auto auto 0.45m" max-camera-orbit="auto auto 1.6m"
+    shadow-intensity="1" shadow-softness="0.8" environment-image="neutral" exposure="1.05">
+    <button slot="ar-button" class="ar">In deinem Raum ansehen</button>
+  </model-viewer>
+</div>
+
+<main>
+  <h1>Deine Calendula zum Mitnehmen</h1>
+  <p>Beim Finale am <span class="date">Samstag, 10. Juli 2027</span> pflanzen 300 Gäste zusammen ein Calendula-Beet in Form einer Blüte. Diese Calendula kannst du schon jetzt auf deinen Tisch stellen.</p>
+  <p class="hint" id="hint" hidden>Öffne diese Seite auf dem Handy (QR-Code scannen). Dann stellt die Kamera die Vase in deinen Raum.</p>
+  <ol id="steps">
+    <li>Tippe auf «In deinem Raum ansehen» und erlaube die Kamera.</li>
+    <li>Bewege das Handy langsam über einen Tisch oder den Boden.</li>
+    <li>Tippe auf die Fläche: Die Vase steht da. Mit zwei Fingern drehst und vergrösserst du sie.</li>
+  </ol>
+</main>
+
+<footer>Studienprojekt der Gruppe Pitch Pack, HWZ Hochschule für Wirtschaft Zürich (Live Communication, BBC-24). Fiktives Event-Konzept «From Nature to Skin»: keine Seite und keine Veranstaltung von Weleda. Logo nur zu Studienzwecken verwendet.</footer>
+
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script>
+{
+  const mv = document.getElementById('mv');
+  mv.addEventListener('load', () => {
+    if (!mv.canActivateAR) document.getElementById('hint').hidden = false;
+  });
+}
+</script>
+</body>
+</html>
